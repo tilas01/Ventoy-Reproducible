@@ -244,19 +244,14 @@ credible.
 
 ## Credits
 
-Ventoy is written and maintained by **longpanda** and its contributors. All of
-the functionality lives in their work; this fork adds a build pipeline, a
-verification tool and documentation around it, and takes no credit for Ventoy
+Ventoy is written and maintained by **longpanda** and its contributors, and all
+of the actual functionality is their work. I've added a build pipeline, a
+verifier and documentation around it, and I don't claim any credit for Ventoy
 itself.
 
-This fork is maintained by **tilas01**, who holds the copyright in the material
-added here and is the sole author for licensing purposes.
-
-Much of the code and documentation added by this fork was drafted with the help
-of **Claude**, Anthropic's assistant, working to tilas01's direction. Nothing
-reaches a release unread: every change is reviewed, built and tested before it
-is committed. The credit is stated here, in the open, rather than scattered
-through the commit log.
+I maintain this fork and hold the copyright in what I've added. I wrote a lot
+of it with help from Claude, Anthropic's AI assistant, and I review, build and
+test every change before it goes in.
 
 ## Licence
 
