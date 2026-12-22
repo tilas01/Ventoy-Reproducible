@@ -36,6 +36,10 @@ Upstream documents its committed binaries in `BLOB_List.md`, a hand-written
 table with 182 entries. Deriving the same set by machine gives a different
 picture:
 
+> These figures were measured against Ventoy 1.1.14 (June 2026). In October
+> 2026 upstream removed 878 generated files, leaving 201. The current numbers,
+> and what I'm doing about each remaining file, are in [BLOBS.md](BLOBS.md).
+
 | | |
 |---|---|
 | Executable binaries in the tree | **1079** |

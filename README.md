@@ -8,7 +8,7 @@
 
 # Ventoy-Reproducible
 
-**Trust is not verification, and Ventoy asks for trust 1079 times.**
+**Trust is not verification, and Ventoy still asks for trust 201 times.**
 
 ### → [tilas01.github.io/Ventoy-Reproducible](https://tilas01.github.io/Ventoy-Reproducible/)
 
@@ -22,12 +22,13 @@ It exists because of one property that has nothing to do with intent.
 
 ## The problem
 
-Ventoy's repository contains **1079 executable binaries**: 754 committed as
-loose ELF and PE files, and a further 325 committed compressed, which a running
-system unpacks and executes. Bootloaders, EFI drivers, 59 kernel modules,
-Windows executables. When you install Ventoy, those exact files are written to
-your USB stick and your computer runs them before your operating system
-starts.
+Ventoy's repository contains **201 executable binaries**: 163 committed as
+loose ELF and PE files, and 38 committed compressed, which a running system
+unpacks and executes. Bootloaders, EFI drivers, kernel modules, Windows
+executables. When you install Ventoy, those exact files are written to your USB
+stick and your computer runs them before your operating system starts. (It used
+to be 1079. Upstream cleared out 878 generated files in October 2026, which is
+a real improvement.)
 
 Not one of them was compiled by anybody outside the project.
 
@@ -63,59 +64,31 @@ all**. A gap nobody is told about is a gap nobody closes.
 
 ## Honest status
 
-This project does not yet rebuild all 1079 files, and it will never claim to.
+I don't rebuild all 201 files yet, and I won't claim to until I do.
 
 | | |
 |---|---|
-| Compiled from source here | the self-contained C tools, growing |
-| Wired but not yet enabled | GRUB2 modules, the EDK2 EFI binaries |
-| Cannot be built here, only pinned | 20 third-party binaries: the Rocky Linux shim, the imdisk driver, a TinyCore kernel, 7-Zip, memdisk |
-| Needs a builder this project does not have | the BSD kernel modules, the Windows executables |
-| No build instructions exist anywhere | 30 Linux kernel modules under `LiveCD/VTOY/ventoy/drivers/` |
+| Source and a build recipe exist (142) | the self-contained C tools build here now; EDK2, GRUB2, iPXE, wimboot and the Windows tools are next |
+| Third-party, pinned by official hash (17) | the Rocky Linux shim, Super-UEFIinSecureBoot files, ImDisk, a TinyCore kernel, BusyBox and smallz4 tools, DragonFly's dmsetup |
+| Nothing documented anywhere (42) | 30 LiveCD kernel modules, 10 `vtloopex` device-mapper modules, Windows `bootmgr`, a FreeBSD module |
 
-Every release publishes a `reproducibility-report.md` with the current numbers
-and the name of every file in each row. Read it before relying on any of this.
+[`docs/BLOBS.md`](docs/BLOBS.md) goes through every group: what each file is,
+who you're trusting for it, and what I'm doing about it. Every release also
+publishes a `reproducibility-report.md` naming every file in each row.
 
-## What we found on the way
-
-Deriving the inventory by machine rather than reading upstream's own
-`BLOB_List.md` gives different numbers, and they are worth knowing:
-
-```
-executables in tree          1079
-loose                         754
-compressed                    325
-paths named in blob list      182
-named and present             176
-present but undocumented      903
-grub2 modules                 859
-linux kernel modules           59
-```
-
-859 of the undocumented files are GRUB2 modules, which the list covers
-collectively with a single "build grub2" instruction rather than naming
-individually. That is reasonable, and it means a reader counting entries in the
-table undercounts the tree roughly sixfold.
-
-The 59 Linux kernel modules are the sharper case. They are committed `.ko` and
-`.ko.xz` files that load into a running kernel, and the blob list does not
-mention them at all.
-
-Run it yourself:
+Count them yourself:
 
 ```bash
 python3 tools/inventory/inventory.py --print-counts
 ```
 
-Checking upstream's compilers also turned up something in its favour, which
-belongs here for the same reason the gaps do. Upstream re-hosts seven build
-dependencies and downloads them with no verification at all. Two of them turn
-out to be byte-identical to their canonical originals: `musl-1.2.1.tar.gz`
-matches musl.libc.org exactly, and `grub-2.04.tar.xz` matches ftp.gnu.org
-exactly. The edk2 archive comes straight from tianocore's own repository. The
-other four, including three prebuilt GCC cross toolchains, have no canonical
-source to compare against. All seven are now pinned in
-[`tools/build/toolchains.lock`](tools/build/toolchains.lock).
+Checking upstream's compilers also turned up something in its favour.
+Upstream re-hosts seven build dependencies and downloads them with no
+verification. Two are byte-identical to their originals: `musl-1.2.1.tar.gz`
+matches musl.libc.org and `grub-2.04.tar.xz` matches ftp.gnu.org. The edk2
+archive comes straight from tianocore. The other four, including three prebuilt
+GCC cross toolchains, have no canonical source to compare against. All seven
+are pinned in [`tools/build/toolchains.lock`](tools/build/toolchains.lock).
 
 ## Install `ventoy-verify`
 
@@ -255,7 +228,9 @@ test every change before it goes in.
 
 ## Licence
 
-**GPL-3.0-or-later.** See [`COPYING`](COPYING).
+**GPL-3.0-or-later.** See [`COPYING`](COPYING). Please read the
+[legal notice](legal-policies/NOTICE.md) too. It covers the warranty, what this
+project does and doesn't prove, and the third-party files.
 
 Ventoy's own source files carry the wording "either version 3 of the License,
 or (at your option) any later version", so distributing this fork under

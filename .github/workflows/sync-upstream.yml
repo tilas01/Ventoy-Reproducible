@@ -8,7 +8,8 @@
 #   1. Fetches ventoy/Ventoy and compares its default branch with ours.
 #   2. If upstream has moved, merges it into `main`.
 #   3. If upstream has published a release we do not have, records that too.
-#   4. Pushes, which triggers the blob rebuild, which triggers a release.
+#   4. Publishes the merge as a GitHub-signed commit, then rebuilds the
+#      blobs, then cuts a release.
 #
 # # Why it merges rather than rebases
 #
@@ -90,9 +91,8 @@ jobs:
 
       - name: Identify the committer
         run: |
-          # The account that owns the fork, not a person. A sync is machinery,
-          # and attributing it to a human makes the log lie about who reviewed
-          # what.
+          # Only used for the local merge, which is never pushed to main. The
+          # commit that lands is made through the API and signed by GitHub.
           git config user.name  'ventoy-reproducible-sync'
           git config user.email 'noreply@github.com'
 
@@ -175,9 +175,41 @@ jobs:
             git merge --abort
           fi
 
-      - name: Push
+      - name: Publish the merge as a signed commit
         if: steps.merge.outputs.merged == 'true'
-        run: git push origin main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Every commit on main has to show as Verified. A commit made here with
+          # `git commit` is unsigned, and I don't keep a signing key in CI. A
+          # commit made through GitHub's API with the workflow token is signed by
+          # GitHub, so the merge is rebuilt that way:
+          #
+          #   1. Push the local merge to a scratch branch, which uploads the
+          #      upstream commits and the merged tree.
+          #   2. Ask the API for a new commit with the same tree, the same two
+          #      parents and the same message. GitHub signs it.
+          #   3. Move main to it, then delete the scratch branch.
+          #
+          # The unsigned scratch commit never becomes part of main.
+          set -euo pipefail
+          scratch=sync-staging-${{ github.run_id }}
+          git push origin "HEAD:refs/heads/$scratch"
+          trap 'git push origin --delete "$scratch" || true' EXIT
+
+          tree=$(git rev-parse 'HEAD^{tree}')
+          ours=$(git rev-parse HEAD^1)
+          theirs=$(git rev-parse HEAD^2)
+          jq -n --rawfile msg /tmp/merge-message --arg tree "$tree" \
+                --arg p1 "$ours" --arg p2 "$theirs" \
+                '{message: $msg, tree: $tree, parents: [$p1, $p2]}' > /tmp/commit.json
+          signed=$(gh api "repos/$REPO/git/commits" --input /tmp/commit.json --jq .sha)
+          echo "signed merge commit: $signed"
+
+          # Not forced: if main moved since checkout this fails, and the next
+          # run starts again from the new main.
+          gh api -X PATCH "repos/$REPO/git/refs/heads/main" -f sha="$signed" -F force=false
 
       - name: Open an issue if the merge could not be made
         if: steps.merge.outputs.merged == 'false'

@@ -4,8 +4,9 @@
 #
 # # The shape of the argument
 #
-# Upstream's tree contains 1079 executable binaries, 754 loose and 325
-# compressed. Not one of them was compiled by anybody outside the project.
+# Upstream's tree contains 201 executable binaries, 163 loose and 38
+# compressed (down from 1079 before upstream's October 2026 cleanup). None of
+# them was compiled by anybody outside the project. docs/BLOBS.md has the list.
 #
 # This workflow compiles them in a container whose image is pinned by digest,
 # using toolchains pinned by SHA-256, with the clock and the locale and the

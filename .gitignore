@@ -41,35 +41,6 @@ secring.*
 !docs/keys/ventoy-reproducible-signing-key.asc
 !**/public-key.asc
 
-# Working notes and assistant configuration. These are tooling for whoever is
-# working on this, not part of what anybody downloads, and a public repository
-# is not the place for either.
-#
-# NOTE, because untracking is not deleting: `git rm --cached` stops a file
-# being published from now on, but every version already committed stays in the
-# repository's history and can still be fetched by anyone who clones it.
-# Removing it from history means rewriting published history and force-pushing,
-# which is a separate and deliberate act.
-/ai/
-ai/
-.claude/
-.claude*/
-CLAUDE.md
-**/CLAUDE.md
-.mcp.json
-.cursor/
-.aider*
-.codeium/
-.github/copilot-instructions.md
-HANDOFF.md
-HANDOVER.md
-NEXT-SESSION.md
-
-# Agent skills. Installed locally for Rust and security review practice; they
-# are tooling, not a deliverable, and several carry their own upstream licences.
-skills/
-**/skills/
-
 # OS and editor noise.
 .DS_Store
 Thumbs.db

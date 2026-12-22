@@ -23,7 +23,7 @@
 
 <header>
   <h1>Ventoy<span class="sep">-</span>Reproducible</h1>
-  <p class="tagline">Ventoy ships 1079 prebuilt binaries. I rebuild them in public so you can check them.</p>
+  <p class="tagline">Ventoy ships 201 prebuilt binaries. I rebuild them in public so you can check them.</p>
   <nav>
     <a href="https://github.com/tilas01/Ventoy-Reproducible">Repository</a>
     <a href="https://github.com/tilas01/Ventoy-Reproducible/releases">Releases</a>
@@ -45,9 +45,9 @@
   </p>
 
   <p>
-    Its repository has <strong>1079 executable binaries</strong> in it. 754 are
-    plain ELF and PE files and 325 are compressed and get unpacked at runtime.
-    They're bootloaders, EFI drivers, 59 kernel modules and some Windows
+    Its repository has <strong>201 executable binaries</strong> in it. 163 are
+    plain ELF and PE files and 38 are compressed and get unpacked at runtime.
+    They're bootloaders, EFI drivers, kernel modules and some Windows
     programs. Install Ventoy and those exact files land on your USB stick, and
     your computer runs them before your OS starts.
   </p>
@@ -81,19 +81,16 @@
 
   <h3>Where it stands</h3>
   <div class="counts">
-    <b>1079</b><span>executable binaries in the tree</span>
-    <b>754</b><span>committed loose, as ELF or PE</span>
-    <b>325</b><span>committed compressed, unpacked at runtime</span>
-    <b>182</b><span>paths named in upstream's <code>BLOB_List.md</code></span>
-    <b class="big">903</b><span>present but not named anywhere</span>
-    <b>859</b><span>of those are GRUB2 modules</span>
-    <b>59</b><span>are Linux kernel modules nothing mentions</span>
+    <b>201</b><span>executable binaries in the tree</span>
+    <b>142</b><span>have source and a build recipe</span>
+    <b>17</b><span>third-party, checkable against an official hash</span>
+    <b class="big">42</b><span>no source, no recipe, no hash</span>
   </div>
   <p class="small muted">
-    The GRUB2 modules are covered as a group by one build instruction, which is
-    fair enough. The kernel modules aren't covered at all. A hand-kept list
-    drifts away from the files over time, so my inventory is generated on every
-    run from the files' magic bytes instead of their names.
+    Upstream removed 878 generated files in October 2026, so this used to be
+    1079. The 42 undocumented files are the ones I care most about.
+    <a href="https://github.com/tilas01/Ventoy-Reproducible/blob/main/docs/BLOBS.md">docs/BLOBS.md</a>
+    explains each one and what I'm doing about it.
   </p>
 </section>
 
@@ -112,14 +109,15 @@ ventoy-verify release --key signing-key.asc</code></pre>
 <pre><code><span class="c-ok">OK</span> signature over manifest.json is good
    made by a signing subkey of 4E5F DAEA DF0E 4EB5 749F 7AB1 4FFA 1EB9 69BE 7BBD
 
-1079 files checked
-  1079 matched the manifest
-    1059 compiled by this project's CI
-    20 third-party binaries, pinned by hash and <span class="c-warn">not built here</span>
+201 files checked
+  201 matched the manifest
+    142 compiled by this project's CI
+    17 third-party binaries, pinned by hash and <span class="c-warn">not built here</span>
+    42 with no source, <span class="c-warn">recorded but not verified</span>
 
 <span class="c-ok">PASSED.</span> every file matches the manifest.</code></pre>
-
   <p class="small muted">
+    That's example output. Each release's report has the real counts.
     Exit codes: <code>0</code> passed, <code>1</code> verification failed,
     <code>2</code> the check couldn't run (a wrong path, say). Scripts can tell
     a bad release apart from a typo.
@@ -197,9 +195,9 @@ bash tools/build/fetch-toolchains.sh toolchains/cache
           compiler you get.</li>
       <li>Reproducibility is per target. An x86-64 build that reproduces says
           nothing about aarch64.</li>
-      <li>Twenty files are third-party binaries I can only pin, never build.
+      <li>17 files are third-party binaries I can only pin, never build.
           They're counted separately everywhere.</li>
-      <li>Most of the 1079 aren't built here yet. Every manifest names each
+      <li>Not all of the 201 are built here yet. Every manifest names each
           unbuilt file and the reason.</li>
       <li>The builds run on GitHub's servers. The detached signature limits
           what a compromise there could do, but it doesn't rule one out.</li>
@@ -211,6 +209,10 @@ bash tools/build/fetch-toolchains.sh toolchains/cache
   <h2>Documentation</h2>
 
   <table>
+    <tr>
+      <td><a href="https://github.com/tilas01/Ventoy-Reproducible/blob/main/docs/BLOBS.md">BLOBS.md</a></td>
+      <td>Every binary that's left, who you're trusting for it, and my plan</td>
+    </tr>
     <tr>
       <td><a href="https://github.com/tilas01/Ventoy-Reproducible/blob/main/docs/WHITEPAPER.md">WHITEPAPER.md</a></td>
       <td>The full argument and threat model</td>
@@ -258,6 +260,7 @@ bash tools/build/fetch-toolchains.sh toolchains/cache
   <a href="https://github.com/tilas01/Ventoy-Reproducible">Repository</a> ·
   <a href="https://github.com/ventoy/Ventoy">Ventoy upstream</a> ·
   <a href="user-agreements/LICENCE.txt">Licence</a> ·
+  <a href="https://github.com/tilas01/Ventoy-Reproducible/blob/main/legal-policies/NOTICE.md">Legal notice</a> ·
   <a href="https://github.com/tilas01/Ventoy-Reproducible/issues">Issues</a>
   <br>
   <span class="small">No trackers, cookies, scripts or third-party requests.</span>

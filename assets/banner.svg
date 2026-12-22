@@ -20,7 +20,7 @@
      role="img" aria-label="Ventoy-Reproducible: every binary compiled in public">
 
   <title>Ventoy-Reproducible</title>
-  <desc>1079 executable binaries ship inside Ventoy, uncompiled by anyone
+  <desc>201 executable binaries ship inside Ventoy, uncompiled by anyone
         outside the project. This fork builds them in public CI, twice, and
         signs the result.</desc>
 
@@ -42,8 +42,8 @@
     <text x="72" y="112" fill="#c0caf5" font-size="46" font-weight="700"
           letter-spacing="-0.5">Ventoy<tspan fill="#7aa2f7">-</tspan>Reproducible</text>
 
-    <text x="74" y="152" fill="#737aa2" font-size="19">
-      Trust is not verification, and Ventoy asks for trust 1079 times.
+    <text x="74" y="152" fill="#9aa1c9" font-size="19">
+      Trust is not verification, and Ventoy still asks for trust 201 times.
     </text>
 
     <text x="74" y="196" fill="#9ece6a" font-size="17">
