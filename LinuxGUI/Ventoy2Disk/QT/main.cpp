@@ -7,6 +7,11 @@
 #include <QDir>
 #include <QDesktopWidget>
 #include <QPixmap>
+#include <QPalette>
+#include <QFont>
+#include <QFontDatabase>
+#include <QStyleFactory>
+#include <cstdlib>
 #include <unistd.h>
 #include <sys/types.h>
 
@@ -21,11 +26,56 @@ using namespace std;
 char g_log_file[4096];
 char g_ini_file[4096];
 
+/*
+ * LibreVentoy look: Fusion style with a dark palette and the system's fixed
+ * width font. Fusion ships with every Qt 5 build, so this works wherever the
+ * original did. Set VTOY_CLASSIC_THEME=1 to keep the platform's own style.
+ */
+static void ventoy_apply_libre_theme(QApplication &app)
+{
+    const char *classic = getenv("VTOY_CLASSIC_THEME");
+    if (classic && classic[0] == '1')
+    {
+        return;
+    }
+
+    if (QStyle *fusion = QStyleFactory::create("Fusion"))
+    {
+        app.setStyle(fusion);
+    }
+
+    QPalette p;
+    const QColor base(0x12, 0x15, 0x13), panel(0x1b, 0x20, 0x1c);
+    const QColor ink(0xd6, 0xe4, 0xd7), accent(0x7f, 0xd4, 0x9b), dim(0x7a, 0x8a, 0x7c);
+    p.setColor(QPalette::Window, panel);
+    p.setColor(QPalette::WindowText, ink);
+    p.setColor(QPalette::Base, base);
+    p.setColor(QPalette::AlternateBase, panel);
+    p.setColor(QPalette::Text, ink);
+    p.setColor(QPalette::Button, panel);
+    p.setColor(QPalette::ButtonText, ink);
+    p.setColor(QPalette::ToolTipBase, panel);
+    p.setColor(QPalette::ToolTipText, ink);
+    p.setColor(QPalette::Highlight, QColor(0x1d, 0x6b, 0x3a));
+    p.setColor(QPalette::HighlightedText, Qt::white);
+    p.setColor(QPalette::Link, accent);
+    p.setColor(QPalette::BrightText, QColor(0xf7, 0x76, 0x8e));
+    p.setColor(QPalette::Disabled, QPalette::Text, dim);
+    p.setColor(QPalette::Disabled, QPalette::ButtonText, dim);
+    p.setColor(QPalette::Disabled, QPalette::WindowText, dim);
+    app.setPalette(p);
+
+    QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    mono.setPointSize(app.font().pointSize());
+    app.setFont(mono);
+}
+
 int main(int argc, char *argv[])
 {
     int ret;
     long long size;
     QApplication a(argc, argv);
+    ventoy_apply_libre_theme(a);
     Ventoy2DiskWindow w;
 
 #ifdef QT_CHECK_EUID

@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/*
+ * LibreVentoy dark theme. Loaded after every other stylesheet, so it only
+ * recolours what Bootstrap 3 and AdminLTE already lay out; no markup changes.
+ * Remove the <link> to this file to get the original look back.
+ */
+:root { color-scheme: dark; }
+html, body, .wrapper, .content-wrapper, .right-side, .main-footer {
+  background: #121513 !important; color: #d6e4d7 !important;
+}
+body, button, input, select, textarea, .btn, .form-control, .table, .box, .modal-content {
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", "Liberation Mono", Consolas, "Courier New", monospace !important;
+}
+.main-header .navbar, .main-header .logo, .main-sidebar, .left-side {
+  background: #1b201c !important; border-color: #323a33 !important;
+}
+.main-header .logo, .main-header .navbar a, .sidebar-menu > li > a, .sidebar a { color: #d6e4d7 !important; }
+.sidebar-menu > li.active > a, .sidebar-menu > li:hover > a { background: #232a24 !important; border-left-color: #7fd49b !important; }
+.box, .panel, .modal-content, .nav-tabs-custom, .well, .list-group-item, .table > tbody > tr > td, .table > thead > tr > th {
+  background: #1b201c !important; color: #d6e4d7 !important; border-color: #323a33 !important;
+}
+.box-header, .modal-header, .modal-footer, .panel-heading { border-color: #323a33 !important; color: #d6e4d7 !important; }
+.form-control, select, input, textarea {
+  background: #121513 !important; color: #d6e4d7 !important; border: 1px solid #4a5a4c !important;
+}
+.form-control:focus, a:focus, .btn:focus { outline: 2px solid #7fd49b !important; outline-offset: 1px; }
+a, .text-blue, .text-primary { color: #7fd49b !important; }
+.btn-primary, .btn-success { background: #1d6b3a !important; border-color: #2f8a50 !important; color: #fff !important; }
+.btn-default { background: #232a24 !important; border-color: #4a5a4c !important; color: #d6e4d7 !important; }
+.btn-danger { background: #a3261b !important; border-color: #c23a2d !important; color: #fff !important; }
+.text-red, .text-danger { color: #f7768e !important; }
+.text-yellow, .text-warning { color: #e0af68 !important; }
+.progress { background: #232a24 !important; }
+.progress-bar { background: #2f8a50 !important; }
+* { border-radius: 2px !important; }

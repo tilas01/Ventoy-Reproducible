@@ -101,6 +101,43 @@ static int adjust_cur_dir(char *argv0)
     return ret;
 }
 
+/*
+ * LibreVentoy look: prefer the dark variant of the user's GTK theme and use a
+ * monospace font. It only sets theme preferences, so every widget and layout
+ * stays exactly as the original. Set VTOY_CLASSIC_THEME=1 to skip it.
+ */
+static void ventoy_apply_libre_theme(void)
+{
+    const char *classic = getenv("VTOY_CLASSIC_THEME");
+
+    if (classic && classic[0] == '1')
+    {
+        return;
+    }
+
+#if GTK_MAJOR_VERSION >= 3
+    {
+        GtkSettings *settings = gtk_settings_get_default();
+        GtkCssProvider *provider = gtk_css_provider_new();
+
+        if (settings)
+        {
+            g_object_set(settings, "gtk-application-prefer-dark-theme", TRUE, NULL);
+        }
+
+        gtk_css_provider_load_from_data(provider,
+            "* { font-family: \"DejaVu Sans Mono\", \"Liberation Mono\", monospace; }",
+            -1, NULL);
+        gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+            GTK_STYLE_PROVIDER(provider), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+        g_object_unref(provider);
+    }
+#else
+    /* GTK 2 has no dark preference, so only the font changes there. */
+    gtk_rc_parse_string("gtk-font-name = \"Monospace 10\"");
+#endif
+}
+
 int main(int argc, char *argv[])
 {
     int i;
@@ -112,6 +149,7 @@ int main(int argc, char *argv[])
     struct stat logstat;
 
     gtk_init(&argc, &argv);
+    ventoy_apply_libre_theme();
     
     if (geteuid() != 0)
     {
