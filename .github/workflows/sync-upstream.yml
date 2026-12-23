@@ -3,10 +3,13 @@
 # Keep this fork level with ventoy/Ventoy, for ever, without a person having to
 # remember.
 #
-# # What this does every ten minutes
+# # What this does every thirty minutes
 #
 #   1. Fetches ventoy/Ventoy and compares its default branch with ours.
-#   2. If upstream has moved, merges it into `main`.
+#   2. If upstream has moved, merges it into `main`, then runs the blob gate:
+#      any binary the merge adds or changes must already be built here or
+#      checked against its maker, or nothing lands and an issue opens. In the
+#      libre build the gate also removes every blob marked `dropped`.
 #   3. If upstream has published a release we do not have, records that too.
 #   4. Publishes the merge as a GitHub-signed commit, then rebuilds the
 #      blobs, then cuts a release.
@@ -31,29 +34,10 @@ name: sync-upstream
 
 on:
   schedule:
-    # Every ten minutes.
-    #
-    # GitHub Actions is free and unlimited on public repositories, so cadence
-    # here is not a question of budget. What a tick actually costs is about
-    # forty seconds of runner time for a fetch and a comparison, and it does
-    # nothing further unless upstream has genuinely moved.
-    #
-    # Three caveats, so nobody reads this as a promise of ten minute latency:
-    #
-    #   * GitHub queues scheduled workflows and drops or delays them under load.
-    #     A `*/10` schedule is a request, not a guarantee, and during busy
-    #     periods it will run less often than it says.
-    #   * Five minutes is the documented floor. Ten is close enough to it that
-    #     asking for less would mostly produce skipped runs.
-    #   * Scheduled workflows are disabled automatically after 60 days with no
-    #     repository activity. Merges from this workflow count, so a project
-    #     tracking an active upstream stays awake on its own; one tracking a
-    #     dormant upstream will eventually need a manual nudge.
-    #
-    # Pile-ups take care of themselves: the concurrency group below keeps at
-    # most one pending run, so a long rebuild does not accumulate a queue of
-    # ticks behind it.
-    - cron: '*/10 * * * *'
+    # Every thirty minutes. GitHub queues scheduled runs and can delay them
+    # under load, so this is a request, not a promise. Scheduled workflows stop
+    # after 60 days without repository activity; the merges this makes count.
+    - cron: '*/30 * * * *'
   workflow_dispatch:
     inputs:
       force_release:
@@ -73,6 +57,9 @@ concurrency:
 
 env:
   UPSTREAM: https://github.com/ventoy/Ventoy.git
+  # The libre build: blobs marked `dropped` in tools/build/blob-sources.tsv
+  # are removed in the merge commit, so they never sit at the tip of main.
+  LIBRE: 'true'
 
 jobs:
   sync:
@@ -83,6 +70,7 @@ jobs:
       upstream_sha: ${{ steps.compare.outputs.upstream_sha }}
       upstream_release: ${{ steps.release.outputs.tag }}
       have_release: ${{ steps.release.outputs.have }}
+      gated: ${{ steps.gate.outputs.passed }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -175,8 +163,51 @@ jobs:
             git merge --abort
           fi
 
-      - name: Publish the merge as a signed commit
+      - name: Check every blob the merge brings in
+        id: gate
         if: steps.merge.outputs.merged == 'true'
+        run: |
+          # A new or changed binary with no recipe and no maker check stops the
+          # sync here. Nothing is pushed; the issue below says which file.
+          libre=''
+          [ "$LIBRE" = 'true' ] && libre='--libre'
+          if python3 -I tools/build/blob-gate.py --from HEAD^1 --to HEAD $libre | tee /tmp/gate; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            # Fold any libre removals into the merge commit itself, which keeps
+            # both parents, so the published merge is already libre.
+            if ! git diff --cached --quiet; then
+              git commit --amend --no-edit
+            fi
+          else
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Open an issue if a blob arrived with no recipe
+        if: steps.gate.outputs.passed == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing=$(gh issue list --state open --label blob-gate \
+                       --json number --jq '.[0].number' || true)
+          body=$(printf '%s\n' \
+            "The sync merged upstream locally but pushed nothing, because the merge brings in" \
+            "binaries that are neither built here nor checked against their maker." \
+            "" \
+            "Upstream commit: \`${{ steps.compare.outputs.upstream_sha }}\`" \
+            "" \
+            '```' "$(cat /tmp/gate)" '```' \
+            "" \
+            "Add a recipe or a maker check for each, then list it in tools/build/blob-sources.tsv.")
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title 'sync: upstream added a blob with no recipe' \
+              --label blob-gate --body "$body"
+          fi
+          exit 1
+
+      - name: Publish the merge as a signed commit
+        if: steps.merge.outputs.merged == 'true' && steps.gate.outputs.passed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -275,7 +306,7 @@ jobs:
     # is no point spending an hour of runner time to produce the bytes that are
     # already published.
     if: >-
-      needs.sync.outputs.moved == 'true' ||
+      needs.sync.outputs.gated != 'false' && needs.sync.outputs.moved == 'true' ||
       needs.sync.outputs.have_release == 'no' ||
       inputs.force_release
     uses: ./.github/workflows/blobs.yml
