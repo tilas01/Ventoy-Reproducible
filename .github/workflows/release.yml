@@ -234,11 +234,30 @@ jobs:
             cat release/reproducibility-report.md
           } > /tmp/notes.md
 
+          # Draft first. With release immutability on, nothing in a published
+          # release can change, so every asset goes up while it's still a draft:
+          # the builds, SHA256SUMS, the manifest and the report. I sign
+          # SHA256SUMS on my own computer, upload the .asc to this draft, and
+          # only then publish it. See docs/RELEASING.md.
           gh release create '${{ steps.tag.outputs.tag }}' \
             --repo '${{ github.repository }}' \
-            --title 'Ventoy ${{ steps.tag.outputs.upstream }}, rebuilt' \
+            --title 'LibreVentoy ${{ steps.tag.outputs.upstream }}' \
             --notes-file /tmp/notes.md \
+            --draft \
             release/*
+
+          {
+            echo "### Draft release ${{ steps.tag.outputs.tag }} is ready"
+            echo
+            echo "Nothing is public yet. Sign and publish it on your own computer:"
+            echo
+            echo '```'
+            echo "gh release download '${{ steps.tag.outputs.tag }}' -R '${{ github.repository }}' -p SHA256SUMS"
+            echo "gpg --local-user 27C0C25044CCEC81 --armor --detach-sign SHA256SUMS"
+            echo "gh release upload '${{ steps.tag.outputs.tag }}' -R '${{ github.repository }}' SHA256SUMS.asc"
+            echo "gh release edit '${{ steps.tag.outputs.tag }}' -R '${{ github.repository }}' --draft=false"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the key material from the runner
         if: always() && env.GNUPGHOME != ''

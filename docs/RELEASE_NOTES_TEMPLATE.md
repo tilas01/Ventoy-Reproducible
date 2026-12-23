@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- Copy this into each release. Replace everything in CAPITALS. -->
+<!-- Copy this into each release. Replace everything in CAPITALS.
+     Releases are immutable: fill this in while the release is still a draft,
+     with every asset and SHA256SUMS.asc already uploaded. See docs/RELEASING.md. -->
 
 # LibreVentoy VERSION (Ventoy UPSTREAM_VERSION)
 
@@ -52,6 +54,12 @@ The full list, with every hash, is in `manifest.json`.
 | File | Maker | Hash checked | Signature checked |
 |---|---|---|---|
 | FILE | MAKER | yes | GPG / Authenticode / UEFI / none published |
+
+## This release can't change
+
+Releases here are immutable. If you see a file in this release that isn't in
+`SHA256SUMS`, or a signature that doesn't verify, don't use it, and please open
+an issue.
 
 ## Known problems
 

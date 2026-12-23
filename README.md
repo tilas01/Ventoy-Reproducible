@@ -146,7 +146,9 @@ turned off. The full steps, with what each screen means, are in
   merges only when that check passes.
 - **Every replacement has its own branch**, `blob/<name>`, with the recipe and
   the expected hash, so you can rebuild it yourself.
-- **Releases are signed on my own computer.** CI never holds my key.
+- **Releases are signed on my own computer** and published only when every
+  file is in place. Release immutability is on, so a published release can
+  never be changed. See [`docs/RELEASING.md`](docs/RELEASING.md).
 
 The details are in [`docs/BUILDS.md`](docs/BUILDS.md) and the
 [wiki](https://github.com/tilas01/LibreVentoy/wiki).
@@ -159,6 +161,7 @@ The details are in [`docs/BUILDS.md`](docs/BUILDS.md) and the
 - [`docs/BLOBS.md`](docs/BLOBS.md): the history of every binary Ventoy shipped
 - [`docs/UPSTREAM_SYNC.md`](docs/UPSTREAM_SYNC.md): how I stay level with Ventoy
 - [`docs/SIGNING.md`](docs/SIGNING.md): my signing key and how releases are signed
+- [`docs/RELEASING.md`](docs/RELEASING.md): draft first, then publish, because releases can't change
 
 ## Credits
 
